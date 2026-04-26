@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobLink - Full Recruitment Suite</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-light: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --radius: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--background); color: var(--text-main); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* --- UI Components --- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; padding: 0.75rem 1.5rem;
+            border-radius: var(--radius); font-weight: 600; cursor: pointer; transition: all 0.2s;
+            border: none; font-size: 0.95rem;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-dark); transform: translateY(-1px); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background-color: #eff6ff; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+        .btn-ghost { background-color: transparent; color: var(--text-light); }
+        .btn-ghost:hover { color: var(--primary); background: #f1f5f9; }
+
+        .card {
+            background: var(--surface); border-radius: var(--radius); padding: 1.5rem;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 1rem;
+        }
+
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main); }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border);
+            border-radius: var(--radius); font-size: 1rem;
+        }
+        .input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        /* --- Header & Layout --- */
+        header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-light); font-weight: 500; cursor: pointer; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+        main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 2rem 1rem; }
+        .grid-layout { display: grid; grid-template-columns: 250px 1fr; gap: 2rem; }
+        @media (max-width: 768px) { .grid-layout { grid-template-columns: 1fr; } .nav-links { display: none; } }
+
+        /* --- Hero Section --- */
+        .hero { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; padding: 4rem 1rem; text-align: center; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .search-bar { background: white; padding: 0.5rem; border-radius: var(--radius); display: flex; max-width: 700px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .search-bar input { border: none; flex: 1; padding: 0.75rem 1rem; }
+
+        /* --- Resume & Experience Styles --- */
+        .resume-upload-box {
+            border: 2px dashed var(--border); padding: 2rem; text-align: center; border-radius: var(--radius); cursor: pointer; transition: 0.2s;
+        }
+        .resume-upload-box:hover { border-color: var(--primary); background: #eff6ff; }
+        .resume-status { margin-top: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+        
+        .experience-item {
+            background: #f8fafc; padding: 1rem; border-left: 3px solid var(--primary); margin-bottom: 1rem; border-radius: 4px; position: relative;
+        }
+        .exp-role { font-weight: 700; font-size: 1.1rem; }
+        .exp-company { color: var(--text-light); }
+        .exp-dates { font-size: 0.85rem; color: var(--secondary); margin-top: 0.25rem; }
+        .delete-exp { position: absolute; top: 10px; right: 10px; color: var(--danger); cursor: pointer; background: none; border: none; font-size: 1.2rem; }
+
+        /* --- Password Validation Hint --- */
+        #password-hint { font-size: 0.85rem; margin-top: 0.4rem; font-weight: 500; }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 600px; max-height: 80vh; overflow-y: auto;
+            border-radius: var(--radius); padding: 2rem; position: relative;
+        }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; border: none; background: none; }
+        .applicant-card { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .applicant-card:last-child { border: none; margin: 0; }
+
+        /* --- Toast --- */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { min-width: 250px; padding: 1rem; background: white; border-left: 4px solid var(--primary); box-shadow: var(--shadow-md); border-radius: 4px; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" onclick="app.navigate('home')" class="logo">JobLink</a>
+            <nav class="nav-links">
+                <a onclick="app.navigate('home')">Find Jobs</a>
+                <div id="auth-links">
+                    <a onclick="app.navigate('login')">Login</a>
+                    <a onclick="app.navigate('register')" class="btn btn-primary" style="margin-left:0.5rem; color:white;">Register</a>
+                </div>
+                <div id="user-links" class="hidden" style="display: flex; align-items: center; gap: 1rem;">
+                    <span id="user-greeting" style="font-weight: 600;"></span>
+                    <a onclick="app.navigate('dashboard')" id="nav-dashboard">Dashboard</a>
+                    <button onclick="app.logout()" class="btn btn-ghost">Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- 1. HOME VIEW -->
+        <section id="view-home">
+            <div class="hero">
+                <h1>Find your dream job today</h1>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Job title, keywords...">
+                    <button class="btn btn-primary" onclick="app.searchJobs()">Search</button>
+                </div>
+            </div>
+            <div class="grid-layout mt-2">
+                <aside>
+                    <div class="card">
+                        <h3>Filters</h3>
+                        <div class="input-group">
+                            <label>Job Type</label>
+                            <select id="filter-type" onchange="app.filterJobs()">
+                                <option value="all">All Types</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
+                <div id="job-list"></div>
+            </div>
+        </section>
+
+        <!-- 2. AUTH VIEW -->
+        <section id="view-auth" class="hidden">
+            <div class="card" style="max-width: 400px; margin: 4rem auto;">
+                <div style="display:flex; margin-bottom:1rem; border-bottom:1px solid var(--border);">
+                    <div id="tab-login-btn" style="flex:1; text-align:center; padding:0.5rem; cursor:pointer; border-bottom:2px solid var(--primary);" onclick="app.switchAuth('login')">Login</div>
+                    <div id="tab-reg-btn" style="flex:1; text-align:center; padding:0.5rem; cursor:pointer;" onclick="app.switchAuth('register')">Register</div>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="form-login" onsubmit="app.handleLogin(event)">
+                    <div class="input-group"><label>Email</label><input type="email" name="email" required></div>
+                    <div class="input-group"><label>Password</label><input type="password" name="password" required></div>
+                    <button class="btn btn-primary" style="width:100%">Login</button>
+                    <p style="font-size:0.8rem; color:var(--text-light); margin-top:1rem; text-align:center;">Demo: seeker@test.com / 123456</p>
+                </form>
+
+                <!-- Register Form (With Password Validation) -->
+                <form id="form-register" class="hidden" onsubmit="app.handleRegister(event)">
+                    <div class="input-group"><label>Full Name</label><input type="text" name="name" required></div>
+                    <div class="input-group"><label>Email</label><input type="email" name="email" required></div>
+                    
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="reg-password" name="password" required placeholder="Create a password" oninput="app.checkPasswordStrength(this.value)">
+                        <div id="password-hint" style="color: var(--text-light);">Min 8 chars, 1 Uppercase, 1 Number</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>I am a:</label>
+                        <select name="role" style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:8px;">
+                            <option value="seeker">Job Seeker</option>
+                            <option value="employer">Employer</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%">Create Account</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="hidden">
+            <div class="grid-layout">
+                <aside>
+                    <ul style="list-style:none;">
+                        <li style="margin-bottom:0.5rem"><button class="btn btn-ghost" style="width:100%; text-align:left" onclick="app.switchDashTab('overview')">Overview</button></li>
+                        <li style="margin-bottom:0.5rem"><button class="btn btn-ghost" style="width:100%; text-align:left" onclick="app.switchDashTab('profile')">Profile & Resume</button></li>
+                        <li style="margin-bottom:0.5rem" id="menu-post-job"><button class="btn btn-ghost" style="width:100%; text-align:left" onclick="app.switchDashTab('post-job')">Post Job</button></li>
+                        <li style="margin-bottom:0.5rem" id="menu-my-jobs"><button class="btn btn-ghost" style="width:100%; text-align:left" onclick="app.switchDashTab('my-jobs')">Manage Jobs</button></li>
+                        <li style="margin-bottom:0.5rem" id="menu-apps"><button class="btn btn-ghost" style="width:100%; text-align:left" onclick="app.switchDashTab('applications')">My Applications</button></li>
+                    </ul>
+                </aside>
+
+                <div>
+                    <!-- Overview Tab -->
+                    <div id="dash-overview">
+                        <h2>Dashboard</h2>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-top:1rem;">
+                            <div class="card text-center">
+                                <h3 id="stat-1" style="font-size:2rem; color:var(--primary)">0</h3>
+                                <p id="label-1">Stat</p>
+                            </div>
+                            <div class="card text-center">
+                                <h3 id="stat-2" style="font-size:2rem; color:var(--primary)">0</h3>
+                                <p id="label-2">Stat</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile & Resume (Seeker Only) -->
+                    <div id="dash-profile" class="hidden">
+                        <h2>My Profile</h2>
+                        
+                        <!-- Resume Section -->
+                        <div class="card">
+                            <h3>Upload Resume</h3>
+                            <p style="color:var(--text-light); font-size:0.9rem; margin-bottom:1rem;">PDF or Word documents only.</p>
+                            <div class="resume-upload-box" onclick="document.getElementById('resume-input').click()">
+                                <input type="file" id="resume-input" class="hidden" accept=".pdf,.doc,.docx" onchange="app.handleResumeUpload(this)">
+                                <div id="resume-placeholder">📄 Click to Upload Resume</div>
+                                <div id="resume-filename" class="resume-status"></div>
+                            </div>
+                        </div>
+
+                        <!-- Experience Section -->
+                        <div class="card">
+                            <h3>Work Experience</h3>
+                            <form onsubmit="app.addExperience(event)" style="background:#f1f5f9; padding:1rem; border-radius:8px; margin-bottom:1.5rem;">
+                                <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom:0;">
+                                    <div class="input-group">
+                                        <label>Job Title</label>
+                                        <input type="text" name="role" required placeholder="e.g. Manager">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Company</label>
+                                        <input type="text" name="company" required placeholder="e.g. Google">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Start Year</label>
+                                        <input type="number" name="start" required placeholder="2020">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>End Year (or Present)</label>
+                                        <input type="text" name="end" required placeholder="2022">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">+ Add Experience</button>
+                            </form>
+
+                            <div id="experience-list">
+                                <!-- Experience items go here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Post Job (Employer) -->
+                    <div id="dash-post-job" class="hidden">
+                        <h2>Post a Job</h2>
+                        <form onsubmit="app.postJob(event)" class="card">
+                            <div class="input-group"><label>Job Title</label><input type="text" name="title" required></div>
+                            <div class="input-group"><label>Job Type</label><select name="type"><option>Full-time</option><option>Part-time</option><option>Remote</option></select></div>
+                            <div class="input-group"><label>Description</label><textarea name="description" rows="4" required></textarea></div>
+                            <button class="btn btn-primary">Publish Job</button>
+                        </form>
+                    </div>
+
+                    <!-- Manage Jobs (Employer) -->
+                    <div id="dash-my-jobs" class="hidden">
+                        <h2>My Job Postings</h2>
+                        <div id="employer-job-list"></div>
+                    </div>
+
+                    <!-- My Applications (Seeker) -->
+                    <div id="dash-applications" class="hidden">
+                        <h2>My Applications</h2>
+                        <div id="seeker-app-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Applicants -->
+    <div id="applicant-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.closeModal()">&times;</button>
+            <h2>Applicants for <span id="modal-job-title"></span></h2>
+            <div id="modal-applicant-list" style="margin-top:1.5rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        const DataStore = {
+            users: JSON.parse(localStorage.getItem('joblink_users')) || [
+                // Demo Users (passwords don't meet new strict rules but work for login)
+                { id: 1, name: 'Jane Doe', email: 'seeker@test.com', password: '123456', role: 'seeker', resume: null, experience: [], appliedJobs: [] },
+                { id: 2, name: 'Acme Corp', email: 'employer@test.com', password: '123456', role: 'employer', resume: null, experience: [], appliedJobs: [] }
+            ],
+            jobs: JSON.parse(localStorage.getItem('joblink_jobs')) || [
+                { id: 101, title: 'Software Engineer', company: 'Acme Corp', type: 'Full-time', description: 'Build cool stuff.', postedBy: 2, applicants: [1] }
+            ],
+            currentUser: JSON.parse(localStorage.getItem('joblink_session')) || null,
+            save() {
+                localStorage.setItem('joblink_users', JSON.stringify(this.users));
+                localStorage.setItem('joblink_jobs', JSON.stringify(this.jobs));
+                localStorage.setItem('joblink_session', JSON.stringify(this.currentUser));
+            }
+        };
+
+        const app = {
+            init() {
+                this.updateNav();
+                this.renderJobs();
+                if(DataStore.currentUser) this.loadDashboard();
+            },
+
+            // --- Navigation ---
+            navigate(view) {
+                document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+                if (view === 'home') {
+                    document.getElementById('view-home').classList.remove('hidden');
+                    this.renderJobs();
+                } else if (view === 'login' || view === 'register') {
+                    document.getElementById('view-auth').classList.remove('hidden');
+                    this.switchAuth(view);
+                } else if (view === 'dashboard') {
+                    if (!DataStore.currentUser) return this.navigate('login');
+                    document.getElementById('view-dashboard').classList.remove('hidden');
+                    this.loadDashboard();
+                }
+                window.scrollTo(0,0);
+            },
+
+            switchAuth(mode) {
+                document.getElementById('form-login').classList.toggle('hidden', mode !== 'login');
+                document.getElementById('form-register').classList.toggle('hidden', mode !== 'register');
+                
+                // Tab styling
+                document.getElementById('tab-login-btn').style.borderBottom = mode === 'login' ? '2px solid var(--primary)' : 'none';
+                document.getElementById('tab-login-btn').style.fontWeight = mode === 'login' ? 'bold' : 'normal';
+                
+                document.getElementById('tab-reg-btn').style.borderBottom = mode === 'register' ? '2px solid var(--primary)' : 'none';
+                document.getElementById('tab-reg-btn').style.fontWeight = mode === 'register' ? 'bold' : 'normal';
+            },
+
+            // --- Password Validation Logic ---
+            checkPasswordStrength(password) {
+                const hint = document.getElementById('password-hint');
+                // Regex: At least 8 chars, at least one uppercase letter, at least one number
+                const isValid = /^(?=.*[A-Z])(?=.*\d).{8,}$/.test(password);
+
+                if (password.length === 0) {
+                    hint.style.color = 'var(--text-light)';
+                    hint.textContent = "Min 8 chars, 1 Uppercase, 1 Number";
+                } else if (isValid) {
+                    hint.style.color = 'var(--success)';
+                    hint.textContent = "✓ Password meets requirements";
+                } else {
+                    hint.style.color = 'var(--danger)';
+                    hint.textContent = "✕ Must be 8+ chars with 1 Uppercase & 1 Number";
+                }
+            },
+
+            // --- Auth Logic ---
+            handleRegister(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const password = formData.get('password');
+
+                // STRICT VALIDATION CHECK
+                const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+                if (!passwordRegex.test(password)) {
+                    this.toast('Password must be 8+ chars with 1 Uppercase and 1 Number', 'error');
+                    return;
+                }
+
+                if (DataStore.users.find(u => u.email === formData.get('email'))) {
+                    this.toast('Email already registered', 'error');
+                    return;
+                }
+
+                const newUser = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    password: password,
+                    role: formData.get('role'),
+                    resume: null,
+                    experience: [],
+                    appliedJobs: []
+                };
+                
+                DataStore.users.push(newUser);
+                DataStore.currentUser = newUser;
+                DataStore.save();
+                
+                this.updateNav();
+                this.navigate('dashboard');
+                this.toast('Account created successfully!');
+                e.target.reset();
+                document.getElementById('password-hint').textContent = "Min 8 chars, 1 Uppercase, 1 Number";
+                document.getElementById('password-hint').style.color = "var(--text-light)";
+            },
+
+            handleLogin(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const user = DataStore.users.find(u => u.email === fd.get('email') && u.password === fd.get('password'));
+                if (user) {
+                    DataStore.currentUser = user;
+                    DataStore.save();
+                    this.updateNav();
+                    this.navigate('dashboard');
+                    this.toast('Welcome back!');
+                } else {
+                    this.toast('Invalid credentials', 'error');
+                }
+            },
+
+            logout() {
+                DataStore.currentUser = null;
+                DataStore.save();
+                this.updateNav();
+                this.navigate('home');
+            },
+
+            updateNav() {
+                const u = DataStore.currentUser;
+                document.getElementById('auth-links').classList.toggle('hidden', !!u);
+                document.getElementById('user-links').classList.toggle('hidden', !u);
+                if(u) {
+                    document.getElementById('user-links').style.display = 'flex';
+                    document.getElementById('user-greeting').textContent = u.name;
+                    // Show/Hide menu items based on role
+                    document.getElementById('menu-post-job').classList.toggle('hidden', u.role !== 'employer');
+                    document.getElementById('menu-my-jobs').classList.toggle('hidden', u.role !== 'employer');
+                    document.getElementById('menu-apps').classList.toggle('hidden', u.role !== 'seeker');
+                }
+            },
+
+            // --- Job Feed Logic ---
+            renderJobs(txt = '', type = 'all') {
+                const list = document.getElementById('job-list');
+                list.innerHTML = '';
+                DataStore.jobs
+                    .filter(j => (j.title+j.company).toLowerCase().includes(txt.toLowerCase()) && (type==='all' || j.type===type))
+                    .forEach(j => {
+                        const applied = DataStore.currentUser?.role === 'seeker' && DataStore.currentUser.appliedJobs.includes(j.id);
+                        list.innerHTML += `
+                            <div class="card job-card">
+                                <div style="display:flex; justify-content:space-between">
+                                    <div>
+                                        <div class="job-title">${j.title}</div>
+                                        <div class="company-name">${j.company}</div>
+                                    </div>
+                                    ${applied ? '<span style="color:var(--success)">Applied</span>' : ''}
+                                </div>
+                                <div class="job-meta">${j.type} • ${j.description.substring(0, 50)}...</div>
+                                ${(!DataStore.currentUser || DataStore.currentUser.role === 'seeker') ? 
+                                    `<button class="btn btn-sm ${applied ? 'btn-outline' : 'btn-primary'}" onclick="app.applyForJob(${j.id})" ${applied ? 'disabled' : ''}>${applied ? 'Applied' : 'Apply Now'}</button>` : ''
+                                }
+                            </div>
+                        `;
+                    });
+            },
+            searchJobs() { this.renderJobs(document.getElementById('search-input').value, document.getElementById('filter-type').value); },
+            filterJobs() { this.searchJobs(); },
+
+            applyForJob(jobId) {
+                if (!DataStore.currentUser) return this.navigate('login');
+                if (DataStore.currentUser.role !== 'seeker') return this.toast('Seekers only', 'error');
+                
+                const uIdx = DataStore.users.findIndex(u => u.id === DataStore.currentUser.id);
+                if (!DataStore.users[uIdx].appliedJobs.includes(jobId)) {
+                    DataStore.users[uIdx].appliedJobs.push(jobId);
+                    
+                    const jIdx = DataStore.jobs.findIndex(j => j.id === jobId);
+                    if(!DataStore.jobs[jIdx].applicants) DataStore.jobs[jIdx].applicants = [];
+                    DataStore.jobs[jIdx].applicants.push(DataStore.currentUser.id);
+
+                    DataStore.currentUser = DataStore.users[uIdx];
+                    DataStore.save();
+                    this.toast('Applied successfully!');
+                    this.renderJobs(document.getElementById('search-input').value, document.getElementById('filter-type').value);
+                }
+            },
+
+            // --- Dashboard Logic ---
+            loadDashboard() {
+                const u = DataStore.currentUser;
+                
+                // Seeker Profile Logic
+                if (u.role === 'seeker') {
+                    this.renderExperienceList();
+                    if(u.resume) {
+                        document.getElementById('resume-placeholder').classList.add('hidden');
+                        document.getElementById('resume-filename').textContent = `Current: ${u.resume}`;
+                        document.getElementById('resume-filename').style.display = 'block';
+                        document.getElementById('resume-filename').style.color = 'var(--success)';
+                    }
+                    
+                    document.getElementById('stat-1').textContent = u.appliedJobs?.length || 0;
+                    document.getElementById('label-1').textContent = "Applications";
+                    document.getElementById('label-2').textContent = "Profile Views";
+                } 
+                // Employer Logic
+                else {
+                    document.getElementById('stat-1').textContent = DataStore.jobs.filter(j => j.postedBy === u.id).length;
+                    document.getElementById('label-1').textContent = "Active Jobs";
+                    document.getElementById('stat-2').textContent = DataStore.jobs.filter(j => j.postedBy === u.id).reduce((a,b) => a + (b.applicants?.length||0), 0);
+                    document.getElementById('label-2').textContent = "Total Applicants";
+                }
+                this.switchDashTab('overview');
+            },
+
+            switchDashTab(tab) {
+                document.querySelectorAll('#view-dashboard > div > div > div').forEach(el => el.classList.add('hidden'));
+                document.getElementById('dash-'+tab).classList.remove('hidden');
+                
+                if(tab === 'my-jobs') this.renderEmployerJobs();
+                if(tab === 'applications') this.renderSeekerApps();
+            },
+
+            // --- Resume & Experience Management ---
+            handleResumeUpload(input) {
+                if (input.files && input.files[0]) {
+                    const file = input.files[0];
+                    const uIdx = DataStore.users.findIndex(u => u.id === DataStore.currentUser.id);
+                    
+                    // Simulate upload by saving filename
+                    DataStore.users[uIdx].resume = file.name;
+                    DataStore.currentUser = DataStore.users[uIdx];
+                    DataStore.save();
+
+                    this.toast('Resume uploaded successfully');
+                    this.loadDashboard(); 
+                }
+            },
+
+            addExperience(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const newExp = {
+                    role: fd.get('role'),
+                    company: fd.get('company'),
+                    start: fd.get('start'),
+                    end: fd.get('end')
+                };
+                
+                const uIdx = DataStore.users.findIndex(u => u.id === DataStore.currentUser.id);
+                if(!DataStore.users[uIdx].experience) DataStore.users[uIdx].experience = [];
+                DataStore.users[uIdx].experience.unshift(newExp); 
+                
+                DataStore.currentUser = DataStore.users[uIdx];
+                DataStore.save();
+                
+                e.target.reset();
+                this.renderExperienceList();
+                this.toast('Experience added');
+            },
+
+            renderExperienceList() {
+                const list = document.getElementById('experience-list');
+                list.innerHTML = '';
+                const exp = DataStore.currentUser.experience || [];
+                
+                if(exp.length === 0) list.innerHTML = '<p style="color:var(--text-light); font-style:italic;">No experience added yet.</p>';
+
+                exp.forEach((item, index) => {
+                    list.innerHTML += `
+                        <div class="experience-item">
+                            <button class="delete-exp" onclick="app.removeExperience(${index})">&times;</button>
+                            <div class="exp-role">${item.role}</div>
+                            <div class="exp-company">${item.company}</div>
+                            <div class="exp-dates">${item.start} - ${item.end}</div>
+                        </div>
+                    `;
+                });
+            },
+
+            removeExperience(index) {
+                const uIdx = DataStore.users.findIndex(u => u.id === DataStore.currentUser.id);
+                DataStore.users[uIdx].experience.splice(index, 1);
+                DataStore.currentUser = DataStore.users[uIdx];
+                DataStore.save();
+                this.renderExperienceList();
+            },
+
+            // --- Employer & Job Management ---
+            postJob(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                const newJob = {
+                    id: Date.now(),
+                    title: fd.get('title'),
+                    type: fd.get('type'),
+                    description: fd.get('description'),
+                    company: DataStore.currentUser.name,
+                    postedBy: DataStore.currentUser.id,
+                    applicants: []
+                };
+                DataStore.jobs.unshift(newJob);
+                DataStore.save();
+                this.toast('Job Posted');
+                e.target.reset();
+                this.switchDashTab('my-jobs');
+            },
+
+            renderEmployerJobs() {
+                const list = document.getElementById('employer-job-list');
+                list.innerHTML = '';
+                const myJobs = DataStore.jobs.filter(j => j.postedBy === DataStore.currentUser.id);
+                
+                myJobs.forEach(j => {
+                    list.innerHTML += `
+                        <div class="card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div class="job-title">${j.title}</div>
+                                    <div class="job-meta">${j.applicants?.length || 0} Applicants</div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-outline btn-sm" onclick="app.openApplicantModal(${j.id})">View Applicants</button>
+                                    <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="app.deleteJob(${j.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            },
+
+            deleteJob(id) {
+                if(!confirm("Delete this job?")) return;
+                DataStore.jobs = DataStore.jobs.filter(j => j.id !== id);
+                DataStore.save();
+                this.renderEmployerJobs();
+            },
+
+            renderSeekerApps() {
+                const list = document.getElementById('seeker-app-list');
+                list.innerHTML = '';
+                const myApps = DataStore.currentUser.appliedJobs || [];
+                
+                if(myApps.length === 0) list.innerHTML = '<p>No applications yet.</p>';
+                
+                myApps.forEach(jobId => {
+                    const job = DataStore.jobs.find(j => j.id === jobId);
+                    if(job) {
+                        list.innerHTML += `
+                            <div class="card">
+                                <div class="job-title">${job.title}</div>
+                                <div class="company-name">${job.company}</div>
+                            </div>
+                        `;
+                    }
+                });
+            },
+
+            // --- Applicant Modal Logic ---
+            openApplicantModal(jobId) {
+                const job = DataStore.jobs.find(j => j.id === jobId);
+                document.getElementById('modal-job-title').textContent = job.title;
+                const list = document.getElementById('modal-applicant-list');
+                list.innerHTML = '';
+
+                if(!job.applicants || job.applicants.length === 0) {
+                    list.innerHTML = '<p>No applicants yet.</p>';
+                } else {
+                    job.applicants.forEach(appId => {
+                        const applicant = DataStore.users.find(u => u.id === appId);
+                        if(applicant) {
+                            // Build Experience HTML
+                            const expHtml = applicant.experience && applicant.experience.length > 0 
+                                ? applicant.experience.map(e => `<li><b>${e.role}</b> at ${e.company} (${e.start}-${e.end})</li>`).join('') 
+                                : '<li>No experience listed</li>';
+
+                            list.innerHTML += `
+                                <div class="applicant-card">
+                                    <h3 style="margin-bottom:0.5rem;">${applicant.name} <span style="font-weight:normal; font-size:0.9rem; color:var(--text-light)">(${applicant.email})</span></h3>
+                                    
+                                    <div style="margin-bottom:1rem;">
+                                        <strong>Resume:</strong> 
+                                        ${applicant.resume 
+                                            ? `<button class="btn btn-sm btn-outline" onclick="app.toast('Downloading ${applicant.resume}...')">${applicant.resume}</button>` 
+                                            : '<span style="color:var(--text-light)">No resume uploaded</span>'}
+                                    </div>
+
+                                    <div>
+                                        <strong>Experience:</strong>
+                                        <ul style="margin-left:1.2rem; margin-top:0.5rem; color:#475569;">
+                                            ${expHtml}
+                                        </ul>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                
+                document.getElementById('applicant-modal').classList.remove('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('applicant-modal').classList.add('hidden');
+            },
+
+            toast(msg, type='success') {
+                const c = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                el.className = `toast ${type}`;
+                el.innerHTML = msg;
+                c.appendChild(el);
+                setTimeout(() => el.remove(), 3000);
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
